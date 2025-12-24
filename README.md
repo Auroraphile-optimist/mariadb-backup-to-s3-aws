@@ -49,3 +49,35 @@ DB_PASS="<password>"
 
 mysqldump -u "$DB_USER" -p"$DB_PASS" --all-databases \
 | gzip > "$BACKUP_DIR/mariadb-backup-$DATE.sql.gz"
+⏱ Cron Automation
+0 2 * * * /home/ec2-user/mariadb_backup.sh && /usr/bin/aws s3 sync /var/backups/mariadb s3://mariadb-backup-anandu/
+
+
+Runs daily at 2:00 AM.
+
+✅ Verification
+aws s3 ls s3://mariadb-backup-anandu/
+
+
+Output:
+
+backup.log
+mariadb-backup-YYYY-MM-DD.sql.gz
+
+🔐 Security Best Practices
+
+IAM Role instead of access keys
+
+No credentials stored on the server
+
+Can be extended with S3 encryption and lifecycle policies
+
+🧹 Cleanup
+
+After completion:
+
+Terminate EC2 instance
+
+Delete S3 bucket
+
+Remove IAM role
